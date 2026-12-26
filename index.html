@@ -55,6 +55,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #kit b{position:absolute;right:-5px;top:-9px;min-width:21px;height:21px;border-radius:11px;background:var(--foam);color:var(--deep);font-size:14px;line-height:24px}
 #arms button.want{border-color:#fff;box-shadow:0 0 0 3px var(--coral);animation:want .5s infinite alternate}@keyframes want{to{transform:translateY(-6px)}}
 #arms svg{display:block;width:100%;height:100%}
+@media(max-width:350px){#nt span{display:none}}
 .panel{position:absolute;inset:0;display:flex;flex-direction:column;overflow-y:auto;padding:20px 18px}
 .big{background:var(--coral);color:#2b0f14;font-weight:800;font-size:19px;border-radius:18px;min-height:56px;padding:10px 22px 6px;width:100%;box-shadow:0 5px 0 #a93a2d}
 .big:active{transform:translateY(4px);box-shadow:0 1px 0 #a93a2d}
@@ -187,7 +188,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 const $=i=>document.getElementById(i),cv=$('c'),x=cv.getContext('2d',{alpha:false}),TAU=Math.PI*2;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const KEY='dzintara-baka-1',DMGUP=.02,MINE=100,KINGCAP=.0925,LANE=.42,PAY=0.54,BONUS=1.69,MORE=1.8,LATE=0.7,GAP=1.6,SLOW=0.68,RELOAD=1.15,GRAV=520,VMAX=660,PULL=130,LAST=25;
+const KEY='dzintara-baka-1',DMGUP=.02,MINE=100,KINGCAP=.0925,LANE=.42,PAY=0.482,BONUS=1.52,MORE=1.8,LATE=0.7,GAP=1.6,SLOW=0.68,RELOAD=1.15,GRAV=520,VMAX=660,PULL=130,LAST=25;
 
 /* ---------- Zvēri. Līdzsvara skaitļi ir šeit. ---------- */
 /* hp = dzīvība, vienāda no pirmās līdz pēdējai dienai */
@@ -208,12 +209,12 @@ const KIND={
 const ARMS=[
   {id:'sling',n:'Kaķene ar akmeņiem',c:0,pw:10,pu:2,cd:1,g:1,v:1,d:'Ātra un universāla',i:'<path d="M12 9l10 14 10-14M22 23v14" stroke="#d9a066" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="22" cy="11" r="6" fill="#dfe6e2"/>'},
   {id:'harp',n:'Ķeksis',c:60,pw:14,pu:3,cd:1.7,g:.35,v:1.25,d:'Iziet cauri pirmajam, apstājas otrajā',i:'<path d="M8 36L33 11" stroke="#d9a066" stroke-width="4.5" stroke-linecap="round"/><path d="M26 18L37 7M30 14q8 2 5 11" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>'},
-  {id:'keg',n:'Granātmetējs',c:200,pw:19,pu:4,cd:2.4,g:1,v:1.1,d:'Sprāgst, blakus esošie saņem 75 %',i:'<path d="M6 34l6-9 7 5-4 7z" fill="#8f5930"/><path d="M13 29L35 12" stroke="#6f7c80" stroke-width="9" stroke-linecap="round"/><circle cx="21" cy="25" r="6.5" fill="#46525a"/><circle cx="36" cy="11" r="5" fill="#6f9a3e"/>'},
+  {id:'keg',n:'Granātmetējs',c:200,pw:15.2,pu:3.2,cd:2.4,g:1,v:1.1,d:'Sprāgst, blakus esošie saņem 75 %',i:'<path d="M6 34l6-9 7 5-4 7z" fill="#8f5930"/><path d="M13 29L35 12" stroke="#6f7c80" stroke-width="9" stroke-linecap="round"/><circle cx="21" cy="25" r="6.5" fill="#46525a"/><circle cx="36" cy="11" r="5" fill="#6f9a3e"/>'},
   // b = skrotis sākumā, life = cik ilgi lido (sekundēs), fix = ātrums nav atkarīgs no vilkuma
   {id:'gun',n:'Bise',c:150,pw:10,pu:2,cd:1.9,g:.12,v:1.6,b:4,gap:.055,life:.3,fix:1,d:'Skrotis iet cauri visiem, stipra tuvumā',i:'<path d="M5 33l5-9 9-3 3 4-8 4-4 8z" fill="#a65f35"/><path d="M17 23L39 10M19 26L41 13" stroke="#c3cdcb" stroke-width="3" stroke-linecap="round"/><path d="M20 26q2 5 6 1" stroke="#dfe6e2" stroke-width="2" fill="none"/>'}
 ];
 /* Katra ieroča paša uzlabojumi: p = spēks, n = lodes vienā šāvienā */
-const LV={p:{n:'Spēks',max:8,cost:l=>14+l*11+l*l*2},n:{n:'Lodes',max:3,cost:l=>30+l*35}};
+const LV={p:{n:'Spēks',max:8,cost:l=>14+l*11+l*l*2},n:{n:'Lodes',max:2,cost:l=>30+l*35}};
 /* Vienreizlietojami krājumi: neizlietotie paliek nākamajām dienām */
 const KIT=[
   {id:'mine',n:'Mīna',max:5,c:16,d:()=>`Sprāgst, kad uzkāpj. Spēks ${MINE}, ķer blakus esošos`,i:'<path d="M7 30q15-20 30 0z" fill="#6f7c80"/><rect x="5" y="29" width="34" height="6" rx="3" fill="#46525a"/><circle cx="22" cy="18" r="4.5" fill="#f2694f"/>'},
@@ -626,7 +627,7 @@ function hud(){
   dayGo();
   const k=[Math.ceil(hp),maxHp(),night,gold,Math.floor(charge),dayPts,score].join();if(k===last)return;last=k;
   $('hp').style.width=`calc(${hp/maxHp()*100}% - 6px)`;$('hpt').textContent=`Siltums ${Math.ceil(hp)}`;
-  $('nt').textContent=night+'. diena';$('gold').textContent=gold;
+  $('nt').innerHTML=`${night} / ${LAST}<span> diena</span>`;$('gold').textContent=gold;
   $('beam').style.setProperty('--p',charge+'%');$('beam').classList.toggle('ready',charge>=100);$('beam').classList.toggle('used',charge<100&&beamT<=0)}
 function openShop(){mode='shop';show();shop();$('shop').scrollTop=0}
 function shop(){
