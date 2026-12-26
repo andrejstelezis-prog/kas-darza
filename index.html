@@ -9,6 +9,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#102b2e">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta name="apple-mobile-web-app-title" content="Kas dārzā">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
 <meta property="og:title" content="Kas dārzā">
 <meta property="og:description" content="Aizsargā pirtiņu no meža zvēriem 25 dienas. Vai uzvarēsi Lielo Bosiku?">
 <script>/* fonts ielādējas fonā: lēns tīkls neaiztur spēli */{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;800&display=swap';document.head.append(l)}
@@ -249,7 +254,7 @@ const maxHp=()=>100+up.wall*25;
 let saved=null;
 /* Visu spēļu rezultāti: viena rinda katrai sāktai spēlei, atjaunojas pēc katras dienas */
 /* KOPVĒRTĒJUMS: Firebase Realtime Database adrese. Tukšs = tikai šī telefona rezultāti */
-const BOARD='https://kas-darza-default-rtdb.europe-west1.firebasedatabase.app'.replace(/\/+$/,'');
+const BOARD=''.replace(/\/+$/,'');
 let pid='',tab=BOARD?'all':'me',busySync=false;
 const sig=h=>[h.u,h.s,h.d,h.f,h.w,h.b].join('|');
 async function net(path,opt={}){const c=new AbortController(),k=setTimeout(()=>c.abort(),9000);try{const q=await fetch(BOARD+path,{...opt,signal:c.signal});if(!q.ok)throw Error(q.status);return await q.json()}finally{clearTimeout(k)}}
@@ -803,6 +808,7 @@ let seen=innerWidth+'x'+innerHeight;
 addEventListener('resize',()=>{const now=innerWidth+'x'+innerHeight;if(now===seen)return;seen=now;if(innerWidth>innerHeight&&innerHeight<=500)pause(true);const g=G;size();for(const f of foes){f.base+=G-g;f.y+=G-g}for(const s of shots)s.y+=G-g});
 size();home();
 const h=window.claude?.hot;h?.snapshot?.(()=>({run:saved,best,top,mute,nomus,who,pid,hist}));h?.ready?.(d=>{if(d&&d.run){load(d);if(mode==='menu')home()}});
+if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 if(/^(file:|http:)$/.test(location.protocol))window.baka={VOICE,SHOT,cry,blast,wake,get snd(){return{ac,sfx,mus,CRY}},ARMS,KIND,plan,drop,buyKit,get traps(){return traps},get stock(){return stock},buyArm,buyLv,get lv(){return lv},get pts(){return{score,tries,falls,top}},show(k){foes=k.map((n,i)=>foe(n,240+i*105))},pick,arm:A,set gold(n){gold=n},step,fire,buy,begin,ray,ORG,UPS,get s(){return{mode,night,gold,hp,up,foes,cool,charge,W,H,G,beamT}},set night(n){night=n},GRAV};
 requestAnimationFrame(loop);
 }
