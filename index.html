@@ -284,17 +284,17 @@ function note(){if(!score&&!falls)return;let h=hist.find(h=>h.id===rid);if(!h)hi
   else Object.assign(h,{b:night>LAST?LAST+falls:0,s:score,d:night,f:falls,w:night>LAST?1:0,t:Date.now()});hist.sort((a,b)=>b.s-a.s);if(hist.length>50)hist=hist.filter((h,i)=>i<50||h.id===rid)}
 const entry=(h,i,note,me)=>`<li${me?' class="me"':''}><b>${i+1}</b><span><strong>${esc(h.u||'Bez vārda')}</strong><small>${h.w?`Bosiks uzvarēts ${inDays(h.b)}`:`Izturētas dienas: ${h.d-1} no ${LAST}`}</small><small>Zaudētas: ${h.f|0}</small></span><em><strong>${num(h.s)}</strong>${note}</em></li>`;
 const more=(h,i,note,me)=>`<li${me?' class="me"':''}><b>${i+1}</b><span><strong>${esc(h.u||'Bez vārda')}</strong><small>Izturētas dienas: ${h.d-1}</small><small>Zaudētas: ${h.f|0}</small></span><em><strong>${num(h.s)}</strong>${note}</em></li>`;
-const HELP={all:'Rezultāts uzvaras brīdī. Augšā Bosika uzvarētāji: jo mazāk zaudētu dienu, jo augstāk.',x:'Kas pēc Bosika spēlē tālāk: jo vairāk izturētu dienu, jo augstāk.',me:''};
+const HELP={all:'Visas spēles. Augšā Bosika uzvarētāji: jo mazāk zaudētu dienu, jo augstāk.',x:'Visas spēles, kas turpinās pēc Bosika: jo vairāk izturētu dienu, jo augstāk.',me:''};
 const day=v=>new Date(+v).toLocaleDateString('lv-LV'),info=v=>`<li class="none">${v}</li>`;
 let ask=0;
 async function results(){
   $('tabs').hidden=!BOARD;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t===tab);$('rnote').textContent=HELP[tab];$('rnote').hidden=!HELP[tab];const n=++ask;
   if(tab==='me'){$('rows').innerHTML=hist.length?[...hist].sort(place).map((h,i)=>entry(h,i,saved&&saved.rid===h.id?'Turpinās':day(h.t)).replace('</small></span>',h.x?`</small><small>Pēc Bosika: ${h.x.d-1} ${(h.x.d-1)%10===1&&(h.x.d-1)%100!==11?'diena':'dienas'}, ${num(h.x.s)} p.</small></span>`:'$&')).join(''):info('Vēl nav neviena rezultāta. Tie parādīsies pēc pirmās izturētās dienas.');return}
   $('rows').innerHTML=info('Ielādē visu spēlētāju rezultātus…');await sync();
-  try{const d=await net('/scores.json?orderBy=%22s%22&limitToLast=300')||{},seenP=new Set();if(n!==ask)return;
+  try{const d=await net('/scores.json?orderBy=%22s%22&limitToLast=1000')||{},seen=new Set();if(n!==ask)return;
     const X=tab==='x',raw=Object.entries(d).filter(([,h])=>h&&h.u).map(([id,h])=>({id,x:id.endsWith('-x')||+h.d>LAST+1,p:id.split('-')[0],u:clean(h.u),s:+h.s||0,d:+h.d||1,f:+h.f||0,w:h.w?1:0,b:+h.b||0,t:+h.t||0}));
     const all=(X?raw.filter(h=>h.x).sort(far):raw.filter(h=>!h.id.endsWith('-x')).map(h=>cut(h.id,h)).sort(place))
-      .filter(h=>{const k=h.p+'|'+h.u.toLowerCase();return !seenP.has(k)&&seenP.add(k)}).slice(0,100); // katram spēlētājam labākā spēle
+      .filter(h=>{const k=h.id.replace(/-x$/,'');return !seen.has(k)&&seen.add(k)}); // visas spēles, katra vienreiz
     $('rows').innerHTML=all.length?all.map((h,i)=>(X?more:entry)(h,i,h.p===pid?'Tu':day(h.t),h.p===pid)).join(''):info(X?'Te vēl neviena nav. Uzvari Bosiku un izturi 26. dienu!':'Tabula vēl tukša. Pabeidz pirmo dienu un esi pirmais!')}
   catch(e){if(n===ask)$('rows').innerHTML=info('Neizdevās ielādēt kopvērtējumu. Pārbaudi internetu un atver tabulu vēlreiz. Tavi rezultāti ir saglabāti.')}}
 
