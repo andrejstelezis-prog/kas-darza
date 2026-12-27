@@ -266,7 +266,7 @@ async function sync(){if(!BOARD||busySync)return;busySync=true;try{for(const h o
     try{await net(`/scores/${pid}-${h.id.toString(36)}.json`,{method:'PUT',body:JSON.stringify({u:h.u,s:Math.round(h.s),d:h.d,f:h.f,w:h.w?1:0,b:h.b|0,t:{'.sv':'timestamp'}})});h.y=g;store()}catch(e){if(e.message!=='401')throw e}}}catch(e){}finally{busySync=false}}
 let hist=[],rid=0,who='',after=null;
 /* Spēle beidzas 25. dienā. Agrāk varēja spēlēt tālāk: tos punktus atskaita. DONE = zināmie 25. dienas rezultāti, citiem atņem vienas dienas vidējo */
-const DONE={'wuuaaqbkpkva-my4wha46':149114,'zkbfd2tuzthp-my5f2pb6':147427};
+const DONE={'wuuaaqbkpkva-my4wha46':149114,'zkbfd2tuzthp-my5f2pb6':147427,'dzw9w5yevetd-my5m3gd2':146949};
 function cut(id,h){if(h.d>LAST+1){let v=DONE[id];if(!v){v=h.s;for(let n=LAST+1;n<h.d;n++)v-=442*n+1566}h.s=Math.round(clamp(v,0,h.s));h.d=LAST+1;if(h.b)h.f=h.b-LAST}return h}
 const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),clean=v=>String(v||'').replace(/\s+/g,' ').trim().slice(0,16),inDays=n=>n+(n%10===1&&n%100!==11?' dienā':' dienās');
 function askName(next){if(BOARD)$('wnote').textContent='To rezultātu tabulā redzēs visi spēlētāji.';after=next;$('nick').value=who;$('nerr').textContent='';$('who').hidden=false;$('nick').focus()}
