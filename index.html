@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Kas dārzā</title>
-<meta name="claude:search" content="Kas dārzā is a mobile defence game in Latvian, played in portrait. The player drags back a slingshot from the roof of a red-roofed log bathhouse and throws stones, or uses a boat hook, grenade launcher or shotgun, at beavers, gulls, hornets, wolves, deer, moose and bears over 25 days, ending with a giant bear boss. Upgrades, points and retries of a lost day. Illustrated lakeside look. Genre: tower defence, slingshot shooter, wave survival game.">
+<meta name="claude:search" content="Kas dārzā is a mobile defence game in Latvian, played in portrait. The player drags back a slingshot from the roof of a red-roofed log bathhouse and throws stones, or uses a boat hook, grenade launcher or shotgun, at beavers, gulls, hornets, wolves, deer, moose and bears over 25 days, ending with a giant mossy forest hermit who drives the animals out with his horn. Upgrades, points and retries of a lost day. Illustrated lakeside look. Genre: tower defence, slingshot shooter, wave survival game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -86,7 +86,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #menu .acts{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}#menu .big{font-size:17px;line-height:1.15;padding:8px 10px 5px}
 </style>
 <section class="panel" id="menu">
-  <div><h1>Kas dārzā</h1><p>Meža zvēri nāk pēc tavas pirts. Velc kaķeni atpakaļ, tēmē un atlaid.</p></div>
+  <div><h1>Kas dārzā</h1><p>Kāds no meža dzen zvērus uz tavu pirti. Velc kaķeni atpakaļ, tēmē un atlaid.</p></div>
   <div class="acts">
     <button class="big" id="cont" hidden></button>
     <button class="big" id="start">Sākt spēli</button>
@@ -203,7 +203,7 @@ const KIND={
   moose: {hp:300, sp:19,dmg:11,r:28,gold:13},
   mboss: {hp:370,sp:15,dmg:14,r:40,gold:38},          // lielais alnis
   boss:  {hp:1200,sp:13,dmg:16,r:40,gold:40},
-  king:  {hp:3800,sp:0,dmg:0,r:38,gold:200}           // Bosiks: ievainojams tikai, kad nolaiž vairogu un rēc
+  king:  {hp:3800,sp:0,dmg:0,r:38,gold:200}           // Bosiks: ievainojams tikai, kad nolaiž vairogu un pūš tauri
 };
 /* Ieroči: pw = pamata spēks, pu = pielikums par līmeni, cd = pārlāde pret kaķeni, g = smaguma spēks, v = ātrums. */
 const ARMS=[
@@ -214,7 +214,7 @@ const ARMS=[
   {id:'gun',n:'Bise',c:150,pw:10,pu:2,cd:1.9,g:.12,v:1.6,b:4,gap:.055,life:.3,fix:1,d:'Skrotis iet cauri visiem, stipra tuvumā',i:'<path d="M5 33l5-9 9-3 3 4-8 4-4 8z" fill="#a65f35"/><path d="M17 23L39 10M19 26L41 13" stroke="#c3cdcb" stroke-width="3" stroke-linecap="round"/><path d="M20 26q2 5 6 1" stroke="#dfe6e2" stroke-width="2" fill="none"/>'}
 ];
 /* Katra ieroča paša uzlabojumi: p = spēks, n = lodes vienā šāvienā */
-const LV={p:{n:'Spēks',max:8,cost:l=>14+l*11+l*l*2},n:{n:'Lodes',max:2,cost:l=>30+l*35}};
+const LV={p:{n:'Spēks',max:8,cost:l=>Math.round((14+l*11+l*l*2)*1.3)},n:{n:'Lodes',max:2,cost:l=>30+l*35}};
 /* Vienreizlietojami krājumi: neizlietotie paliek nākamajām dienām */
 const KIT=[
   {id:'mine',n:'Mīna',max:5,c:16,d:()=>`Sprāgst, kad uzkāpj. Spēks ${MINE}, ķer blakus esošos`,i:'<path d="M7 30q15-20 30 0z" fill="#6f7c80"/><rect x="5" y="29" width="34" height="6" rx="3" fill="#46525a"/><circle cx="22" cy="18" r="4.5" fill="#f2694f"/>'},
@@ -229,7 +229,7 @@ function wish(f){if(!f.bag||!f.bag.length){f.bag=ARMS.map(a=>a.id).sort(()=>Math
 const kitCost=k=>Math.round(k.c*(1+night*.07));
 const UPS=[
   {id:'rate',n:'Ātrāka roka',max:6,cost:l=>22+l*24,d:()=>up.rate<6?`Visiem ieročiem: kaķenei ${lvn(reload(ARMS[0]))} → ${lvn(reload(ARMS[0])*.86)} s`:'Visiem ieročiem pārlāde ātrākā',i:'<path d="M12 10l10 14 10-14M22 24v13" stroke="#fff3e2" stroke-width="6" fill="none" stroke-linecap="round"/>'},
-  {id:'boom',n:'Šķembas',max:4,cost:l=>45+l*45,d:()=>`Blakus zvēri saņem 30 % no spēka${up.boom<4?', līmenis palielina loku':''}`,i:'<path d="M22 6l4 11 11-3-7 9 8 8-12-1-4 10-4-10-12 1 8-8-7-9 11 3z" fill="#f2694f"/>'},
+  {id:'boom',n:'Šķembas',max:4,cost:l=>45+l*45,d:()=>`Blakus zvēri saņem 20 % no spēka${up.boom<4?', līmenis palielina loku':''}`,i:'<path d="M22 6l4 11 11-3-7 9 8 8-12-1-4 10-4-10-12 1 8-8-7-9 11 3z" fill="#f2694f"/>'},
   {id:'wall',n:'Biezāki baļķi',max:10,cost:l=>25+l*22,d:()=>`Siltums ${maxHp()}${up.wall<10?` → ${maxHp()+25}`:''}`,i:'<path d="M8 12h28v8H8zM8 23h12v9H8zM23 23h13v9H23z" fill="#fff3e2"/>'},
   {id:'beam',x:1,n:'Gars',n2:'Karstāks gars',max:8,cost:l=>l?35+l*30:70,d:()=>{const S=l=>`${lvn(heat(l))} sekundē, ${lvn(1.9+l*.5)} s`,l=up.beam;return `Visiem reizē, 1x dienā. Spēks ${l?S(l)+(l<8?' → ':''):''}${l<8?S(l+1):''}`},i:'<g fill="#fff"><circle cx="14" cy="28" r="8"/><circle cx="25" cy="22" r="10"/><circle cx="33" cy="30" r="7"/></g>'},
   {id:'sight',x:1,n:'Tēmēklis',max:1,cost:()=>50,d:'Divreiz garāka tēmēšanas līnija',i:'<circle cx="22" cy="22" r="12" fill="none" stroke="#fff3e2" stroke-width="3"/><path d="M22 5v10M22 29v10M5 22h10M29 22h10" stroke="#f2694f" stroke-width="3"/>'},
@@ -240,12 +240,14 @@ const zero=()=>({rate:0,boom:0,wall:0,beam:0,fix:0,sight:0});
 
 let W=390,H=800,S=1,G=650,bg=null,mode='menu',paused=false;
 let night=1,gold=0,hp=100,up=zero(),own=['sling'],arm='sling',lv=fresh0(),traps=[],src='',stock={},next=null,coolMax=1,dayAll=1,dayBar=0,score=0,tries=0,falls=0,dayPts=0,top=0,best=0,mute=false,nomus=false,charge=0;
-let foes=[],shots=[],bits=[],texts=[],queue=[],spawnT=0,cool=0,beamT=0,shake=0,t=0,drag=null,recoil=0,bannerT=0,earned=0;
+let foes=[],shots=[],bits=[],texts=[],queue=[],spawnT=0,cool=0,beamT=0,shake=0,t=0,drag=null,recoil=0,bannerT=0,earned=0,blown=0,bossT=0;
 const A=()=>ARMS.find(a=>a.id===arm);
 /* Punktu daļa, ko dod diena: 1. mēģinājums 100 %, pēc zaudējumiem 70, 50, 30 % */
 const share=()=>[1,.7,.5,.3][Math.min(tries,3)],num=n=>Math.round(n).toLocaleString('lv-LV');
 /* Lādiņa spēks: pamats + pielikums par katru līmeni; pa dienām nemainās */
 const force=(a,l)=>a.pw+l*a.pu,power=s=>force(s.w,s.pw),reload=a=>RELOAD*a.cd*Math.pow(.86,up.rate);
+/* Bosika prēmija: līdz 2 min 20 000 punktu, tad ap 1900 mazāk par katru minūti, vismaz 2000; palīgi 25. dienā punktus nedod */
+const prize=()=>Math.round(clamp(20000-(bossT-120)*31.25,2000,20000)/10)*10,mmss=s=>`${Math.floor(s/60)} min ${Math.floor(s%60)} s`;
 const heat=l=>(1+l*5)*1.5; // gara bojājums sekundē
 const lvn=v=>(Math.round(v*10)/10).toString().replace('.',','),say2=d=>typeof d==='function'?d():d;
 const count=w=>(w.b||1)+lv[arm].n;
@@ -261,13 +263,16 @@ const sig=h=>[h.u,h.s,h.d,h.f,h.w,h.b].join('|');
 async function net(path,opt={}){const c=new AbortController(),k=setTimeout(()=>c.abort(),9000);try{const q=await fetch(BOARD+path,{...opt,signal:c.signal});if(!q.ok)throw Error(q.status);return await q.json()}finally{clearTimeout(k)}}
 /* Nosūta visu, kas vēl nav nosūtīts; bez tīkla pagaida līdz nākamajai reizei */
 async function sync(){if(!BOARD||busySync)return;busySync=true;try{for(const h of [...hist]){const g=sig(h);if(!h.u||h.y===g)continue;
-    await net(`/scores/${pid}-${h.id.toString(36)}.json`,{method:'PUT',body:JSON.stringify({u:h.u,s:Math.round(h.s),d:h.d,f:h.f,w:h.w?1:0,b:h.b|0,t:{'.sv':'timestamp'}})});h.y=g;store()}}catch(e){}finally{busySync=false}}
+    try{await net(`/scores/${pid}-${h.id.toString(36)}.json`,{method:'PUT',body:JSON.stringify({u:h.u,s:Math.round(h.s),d:h.d,f:h.f,w:h.w?1:0,b:h.b|0,t:{'.sv':'timestamp'}})});h.y=g;store()}catch(e){if(e.message!=='401')throw e}}}catch(e){}finally{busySync=false}}
 let hist=[],rid=0,who='',after=null;
+/* Spēle beidzas 25. dienā. Agrāk varēja spēlēt tālāk: tos punktus atskaita. DONE = zināmie 25. dienas rezultāti, citiem atņem vienas dienas vidējo */
+const DONE={'wuuaaqbkpkva-my4wha46':149114,'zkbfd2tuzthp-my5f2pb6':147427};
+function cut(id,h){if(h.d>LAST+1){let v=DONE[id];if(!v){v=h.s;for(let n=LAST+1;n<h.d;n++)v-=442*n+1566}h.s=Math.round(clamp(v,0,h.s));h.d=LAST+1;if(h.b)h.f=h.b-LAST}return h}
 const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),clean=v=>String(v||'').replace(/\s+/g,' ').trim().slice(0,16),inDays=n=>n+(n%10===1&&n%100!==11?' dienā':' dienās');
 function askName(next){if(BOARD)$('wnote').textContent='To rezultātu tabulā redzēs visi spēlētāji.';after=next;$('nick').value=who;$('nerr').textContent='';$('who').hidden=false;$('nick').focus()}
 function note(){if(!score&&!falls)return;let h=hist.find(h=>h.id===rid);if(!h)hist.push(h={id:rid});
   Object.assign(h,{u:who,b:h.b||(night>LAST?LAST+falls:0),s:score,d:night,f:falls,w:night>LAST?1:h.w|0,t:Date.now()});hist.sort((a,b)=>b.s-a.s);if(hist.length>50)hist=hist.filter((h,i)=>i<50||h.id===rid)}
-const entry=(h,i,note,me)=>`<li${me?' class="me"':''}><b>${i+1}</b><span><strong>${esc(h.u||'Bez vārda')}</strong><small>${h.w?`Bosiks uzvarēts ${inDays(h.b)}`:`Izturētas dienas: ${h.d-1} no ${LAST}`}</small><small>${h.w&&h.d-1>LAST?`Kopā izturētas ${h.d-1}. `:''}Zaudētas: ${h.f|0}</small></span><em><strong>${num(h.s)}</strong>${note}</em></li>`;
+const entry=(h,i,note,me)=>`<li${me?' class="me"':''}><b>${i+1}</b><span><strong>${esc(h.u||'Bez vārda')}</strong><small>${h.w?`Bosiks uzvarēts ${inDays(h.b)}`:`Izturētas dienas: ${h.d-1} no ${LAST}`}</small><small>Zaudētas: ${h.f|0}</small></span><em><strong>${num(h.s)}</strong>${note}</em></li>`;
 const day=v=>new Date(+v).toLocaleDateString('lv-LV'),info=v=>`<li class="none">${v}</li>`;
 let ask=0;
 async function results(){
@@ -275,7 +280,7 @@ async function results(){
   if(tab==='me'){$('rows').innerHTML=hist.length?hist.map((h,i)=>entry(h,i,saved&&saved.rid===h.id?'Turpinās':day(h.t))).join(''):info('Vēl nav neviena rezultāta. Tie parādīsies pēc pirmās izturētās dienas.');return}
   $('rows').innerHTML=info('Ielādē visu spēlētāju rezultātus…');await sync();
   try{const d=await net('/scores.json?orderBy=%22s%22&limitToLast=300')||{},seenP=new Set();if(n!==ask)return;
-    const all=Object.entries(d).filter(([,h])=>h&&h.u).map(([id,h])=>({p:id.split('-')[0],u:clean(h.u),s:+h.s||0,d:+h.d||1,f:+h.f||0,w:h.w?1:0,b:+h.b||0,t:+h.t||0})).sort((a,b)=>b.s-a.s||a.f-b.f)
+    const all=Object.entries(d).filter(([,h])=>h&&h.u).map(([id,h])=>cut(id,{p:id.split('-')[0],u:clean(h.u),s:+h.s||0,d:+h.d||1,f:+h.f||0,w:h.w?1:0,b:+h.b||0,t:+h.t||0})).sort((a,b)=>b.s-a.s||a.f-b.f)
       .filter(h=>{const k=h.p+'|'+h.u.toLowerCase();return !seenP.has(k)&&seenP.add(k)}).slice(0,100); // katram spēlētājam labākā spēle
     $('rows').innerHTML=all.length?all.map((h,i)=>entry(h,i,h.p===pid?'Tu':day(h.t),h.p===pid)).join(''):info('Tabula vēl tukša. Pabeidz pirmo dienu un esi pirmais!')}
   catch(e){if(n===ask)$('rows').innerHTML=info('Neizdevās ielādēt kopvērtējumu. Pārbaudi internetu un atver tabulu vēlreiz. Tavi rezultāti ir saglabāti.')}}
@@ -283,7 +288,9 @@ async function results(){
 function store(){try{localStorage.setItem(KEY,JSON.stringify({run:saved,best,top,mute,nomus,who,pid,hist}))}catch(e){}}
 function load(d){if(!d)return;best=d.best|0;top=d.top|0;mute=!!d.mute;nomus=!!d.nomus;who=clean(d.who);pid=/^[a-z0-9]{8,16}$/.test(d.pid)?d.pid:'';if(d.run&&d.run.up)saved={...d.run,up:{...zero(),...d.run.up}}
   if(Array.isArray(d.hist))hist=d.hist.filter(h=>h&&+h.id).map(h=>({id:+h.id,s:+h.s||0,d:+h.d||1,f:+h.f||0,w:h.w?1:0,u:clean(h.u),b:+h.b||(h.w?LAST+(+h.f||0):0),t:+h.t||+h.id,y:h.y}));
-  if(saved&&!saved.rid){saved.rid=Date.now();if(saved.score)hist.push({id:saved.rid,s:+saved.score,d:saved.night|0,f:saved.falls|0,w:saved.night>LAST?1:0,t:saved.rid})}}
+  if(hist.some(h=>h.d>LAST+1)){for(const h of hist)cut(pid+'-'+h.id.toString(36),h);hist.sort((a,b)=>b.s-a.s);top=hist[0].s}
+  if(saved&&!saved.rid){saved.rid=Date.now();if(saved.score)hist.push({id:saved.rid,s:+saved.score,d:saved.night|0,f:saved.falls|0,w:saved.night>LAST?1:0,t:saved.rid})}
+  if(saved&&saved.night>LAST)saved=null;best=Math.min(best,LAST)}
 try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 if(!pid){pid=Array.from({length:12},()=>'abcdefghijkmnpqrstuvwxyz23456789'[Math.random()*32|0]).join('');store()}
 function keep(){saved={night,gold,hp,up:{...up},charge,own:[...own],arm,lv:JSON.parse(JSON.stringify(lv)),score,tries,falls,v:2,stock:{...stock}};saved.rid=rid;note();top=Math.max(top,score);best=Math.max(best,night);store();if(score||falls)sync()}
@@ -309,7 +316,8 @@ const VOICE={
   deer:  {d:.5, f:[430,690,640,520,360],form:[[800,3,1],[1700,4,.8],[2800,5,.4]],n:.3,rough:.45,a:.012},                                       // aizsmacis rējiens
   moose: {d:1.05,f:[125,185,215,210,185,130],form:[[560,3,1],[1050,3,1.8],[2100,4,1]],n:.12,rough:.2,a:.09,vib:[5,.03]},                     // mūūū
   bear:  {d:1.15,f:[70,105,125,120,100,85,62],form:[[380,2.5,1],[850,3,.9],[1700,3,.6],[2900,4,.25]],n:.55,rough:.6,a:.05,am:[27,.55]},      // rrroāā
-  king:  {d:1.9,f:[48,80,98,94,84,70,44],form:[[300,2.5,1],[700,3,.9],[1500,3,.6],[2600,4,.25]],n:.6,rough:.7,a:.1,am:[21,.6]}
+  king:  {d:.75,f:[150,196,186,150,118],form:[[620,3.5,1],[1050,4,.8],[2500,5,.3]],n:.14,rough:.3,a:.03,vib:[6,.03]},                       // vecis: ouuh
+  horn:  {d:2.1,f:[168,226,236,236,237,236,238,220],form:[[430,2.5,1],[900,3,.8],[1700,4,.45]],n:.04,rough:.04,a:.09,vib:[5,.012]}              // taure: tūūū
 };
 /* Cik zemas ir balsis: tonis un rezonanse pret VOICE vērtībām (1 = kā ierakstīts) */
 const LOW=v=>v.f[0]<80?[.82,.88]:[.62,.78];
@@ -329,7 +337,7 @@ function makeSounds(){
 const heard={};
 function play(b,v,rate,out=sfx,at=0){const o=ac.createBufferSource(),g=ac.createGain();o.buffer=b;o.playbackRate.value=rate;g.gain.value=v;o.connect(g).connect(out);o.start(at);return g}
 function cry(k,dead){if(mute||!ac)return;const id={mboss:'moose',boss:'bear'}[k]||k,n=ac.currentTime;if(!CRY[id]||n-(heard[id]??-9)<(dead?.12:.32)||n-(heard.all??-9)<.035)return;heard[id]=heard.all=n;
-  play(CRY[id],id==='king'?.75:dead?.5:.38,(k==='mboss'||k==='boss'?.74:1)*(.92+Math.random()*.16)*(dead?.94:1.04))}
+  play(CRY[id],id==='king'||id==='horn'?.75:dead?.5:.38,(k==='mboss'||k==='boss'?.74:1)*(.92+Math.random()*.16)*(dead?.94:1.04))}
 function hiss(type,f,to,d,v,at=0,q=.8){if(mute||!ac)return;const n=ac.currentTime+at,o=ac.createBufferSource(),l=ac.createBiquadFilter(),g=ac.createGain();o.buffer=noiseBuf;o.loop=true;l.type=type;l.Q.value=q;l.frequency.setValueAtTime(f,n);l.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(l).connect(g).connect(sfx);o.start(n,Math.random()*.5);o.stop(n+d)}
 /* Šāvieni no trokšņa un stīgas, bez pīkstieniem */
 const thump=(f,to,d,v)=>{if(mute||!ac)return;const n=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(sfx);o.start(n);o.stop(n+d)};
@@ -502,7 +510,7 @@ function trap(dt){src='mine';
         for(const o of[...foes])if(!o.dead&&dist(o,q.x,G-14)<66+o.r*.5)hurt(o,D)}}}
   traps=traps.filter(q=>q.l>0)}
 function begin(){
-  foes=[];shots=[];bits=[];texts=[];drag=null;beamT=0;cool=0;queue=plan(night);dayAll=queue.length;dayBar=0;dayGo();$('day').hidden=night%LAST===0;spawnT=.8;bannerT=2;earned=0;dayPts=0;traps=[];next=null;charge=up.beam?100:0;
+  foes=[];shots=[];bits=[];texts=[];drag=null;beamT=0;cool=0;queue=plan(night);dayAll=queue.length;dayBar=0;dayGo();$('day').hidden=night%LAST===0;spawnT=.8;bannerT=2;earned=0;dayPts=0;blown=0;bossT=0;traps=[];next=null;charge=up.beam?100:0;
   mode='play';paused=false;keep();scene();show();hud()}
 function fire(vx,vy){
   if(cool>0||mode!=='play')return false;
@@ -514,12 +522,12 @@ function fire(vx,vy){
 function burst(s,skip){
   const D=power(s),near=(R,fn)=>{for(const o of[...foes])if(o!==skip&&!o.dead&&dist(o,s.x,s.y)<R+o.r)fn(o)};
   if(s.w.id==='keg'){const R=64+up.boom*12;for(const q of[1,.6])bits.push({ring:R*q,x:s.x,y:s.y,vx:0,vy:0,l:.35,c:q<1?'#fff3e2':'#ff8a3c'});puff(s.x,s.y,16,'#ff8a3c');puff(s.x,s.y,12,'#6f7c80');shake=.18;blast();near(R,o=>hurt(o,D*.75));return}
-  if(up.boom){const R=34+up.boom*13;bits.push({ring:R,x:s.x,y:s.y,vx:0,vy:0,l:.25});near(R,o=>hurt(o,D*.3))}}
+  if(up.boom){const R=34+up.boom*13;bits.push({ring:R,x:s.x,y:s.y,vx:0,vy:0,l:.25});near(R,o=>hurt(o,D*.2))}}
 /* Bosiks paceļ vairogu: pamīšus uz 10 un 5 s; extra = neizmantotais šaušanas laiks */
 function guard(f,extra){wish(f);f.open=0;f.turn++;f.call=(f.turn%2?10:5)+extra;beep(220,150,.15,'square',.07)}
 /* Bosiks krīt: palīgi bēg, viņš nogāžas un aizmieg, tad parādās rezultāts */
 function topple(f){
-  const g=Math.round(f.gold*1.15);gold+=g;earned+=g;dayPts+=f.gold*10;f.hp=0;f.open=0;f.down=.001;f.thud=0;
+  const g=Math.round(f.gold*1.15);gold+=g;earned+=g;dayPts+=prize();f.hp=0;f.open=0;f.down=.001;f.thud=0;
   mode='fall';queue=[];shots=[];traps=[];next=null;drag=null;beamT=0;heard.king=heard.all=-9;cry('king',1);show()}
 function falling(dt){
   const f=foes.find(f=>f.k==='king');if(!f)return;f.down+=dt;f.ph+=dt;f.hit=0;
@@ -538,7 +546,7 @@ function hurt(f,d,crit){
   f.hp-=d;f.hit=.12;
   if(crit)say(f.x,f.y-f.r-8,'Tieši centrā!','#ffe3b0');
   if(src!=='gars'||f.hp<=0)cry(f.k,f.hp<=0);
-  if(f.hp<=0&&!f.dead){f.dead=1;const g=Math.max(1,Math.floor(f.gold*PAY+Math.random()));gold+=g;earned+=g;dayPts+=f.gold*10;say(f.x,f.y-6,'+'+g,'#ffb52e');
+  if(f.hp<=0&&!f.dead){f.dead=1;const g=Math.max(1,Math.floor(f.gold*PAY+Math.random()));gold+=g;earned+=g;if(night%LAST)dayPts+=f.gold*10;say(f.x,f.y-6,'+'+g,'#ffb52e');
     puff(f.x,f.y,f.r>30?26:10,f.air?'#fff':'#a86f45');beep(620,930,.09,'sine',.07)}}
 function puff(X,Y,n,c){for(let i=0;i<n&&bits.length<160;i++)bits.push({x:X,y:Y,vx:rnd(-110,110),vy:rnd(-170,20),l:rnd(.3,.7),c,r:rnd(2,5)})}
 function say(X,Y,s,c){texts.push({x:clamp(X,50,W-50),y:Y,s,c,l:.9})}
@@ -547,6 +555,7 @@ function ray(){
   if(mode!=='play'||paused||!up.beam||charge<100)return;charge=0;beamT=1.9+up.beam*.5;hiss('highpass',1500,5200,beamT,.4);hud()}
 function step(dt){
   t+=dt;recoil=Math.max(0,recoil-dt*5);shake=Math.max(0,shake-dt);bannerT-=dt;
+  if(!blown&&bannerT<1.3){blown=1;if(night%LAST&&!mute&&ac&&CRY.horn)play(CRY.horn,.2,.9)} // no meža klusi skan taure
   for(const b of bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=400*dt;b.l-=dt}bits=bits.filter(b=>b.l>0);
   for(const s of texts){s.y-=30*dt;s.l-=dt}texts=texts.filter(s=>s.l>0);
   if(mode==='fall')return falling(dt);
@@ -559,9 +568,9 @@ function step(dt){
   for(const f of foes){
     if(f.dead)continue;f.hit-=dt;if(f.block>0)f.block-=dt;f.slow-=dt;f.ph+=dt;const v=f.sp*(f.slow>0?.25:1)*(f.k==='boar'&&f.ph%4.5<1.1?2.8:1);
     if(f.k==='king'){
-      f.x=Math.max(Math.min(W-62,640),f.x-60*dt);const ph=f.hp<f.max*.33?2:f.hp<f.max*.66?1:0;
+      bossT+=dt;f.x=Math.max(Math.min(W-62,640),f.x-60*dt);const ph=f.hp<f.max*.33?2:f.hp<f.max*.66?1:0;
       if(f.open>0){if((f.open-=dt)<=0)guard(f,0)}
-      else if((f.call-=dt)<=0){f.open=4;f.cap=f.max*KINGCAP;cry('king',1);shake=.2;
+      else if((f.call-=dt)<=0){f.open=4;f.cap=f.max*KINGCAP;cry('horn',1);shake=.2;
         for(let i=0;i<(3+ph)*3;i++){const c=foe(['wolf','beaver','gull','deer','boar','wolf','moose','bear'][Math.floor(rnd(0,6+ph))]);c.x+=i*26;foes.push(c)}}
       if((f.send-=dt)<=0){f.send=[1.55,1.35,1.15][ph];const c=foe(['wolf','gull','beaver','boar','hornet','deer'][Math.floor(rnd(0,6))]);foes.push(c);if(c.k==='hornet')swarm(c)}
       continue}
@@ -587,8 +596,8 @@ function step(dt){
   if(mode!=='play')return;
   if(!queue.length&&!foes.length)won()}
 function won(){
-  const bonus=Math.round((8+night)*BONUS),p=Math.round((dayPts+night*50+hp)*share());gold+=bonus;score+=p;gained=p;tries=0;night++;keep();
-  if(night===LAST+1){mode='win';msg('Pirtiņa nosargāta!','Lielais Bosiks guļ, un gars var turpināties.','Spēlēt tālāk',openShop,'Uz sākumu',home);
+  const bonus=Math.round((8+night)*BONUS),share0=share(),p=Math.round((dayPts+night*50+hp)*share0);gold+=bonus;score+=p;gained=p;tries=0;night++;keep();
+  if(night===LAST+1){mode='win';msg('Pirtiņa nosargāta!',`Lielo Bosiku uzvarēji ${mmss(bossT)} laikā un par to saņēmi ${num(prize()*share0)} punktu. Neviens vairs nedzen zvērus no meža. Spēle galā!`,'Rezultāti',()=>{home();$('openres').click()},'Uz sākumu',home);saved=null;store();
     $('ms').innerHTML=[['Punkti kopā',num(score)],['Par pēdējo dienu','+'+num(p)],['Atlikušais siltums',Math.ceil(hp)],['Bosiks uzvarēts',inDays(LAST+falls)],['Rekords',num(top)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');$('ms').hidden=false;$('msg').classList.add('won')}
   else openShop();beep(400,1000,.4,'sine')}
 /* Zaudējot diena jāsāk no jauna; ieroči, punkti un visa nopelnītā nauda paliek */
@@ -599,7 +608,7 @@ function fresh(){rid=Date.now();night=1;gold=0;up=zero();own=['sling'];arm='slin
 function resume(){({night,gold,hp}=saved);score=saved.score|0;tries=saved.tries|0;falls=saved.falls|0;rid=saved.rid||Date.now();stock={...saved.stock};gained=0;up={...saved.up};if(saved.v!==2&&up.beam)up.beam=Math.min(8,up.beam+1);charge=saved.charge||0;if((saved.own||[]).includes('net')){const l=(saved.lv||{}).net||{p:0,n:0};gold+=70;for(let i=0;i<l.p;i++)gold+=LV.p.cost(i);for(let i=0;i<l.n;i++)gold+=LV.n.cost(i)} // medus pods izņemts: nauda atpakaļ
   own=(saved.own||['sling']).filter(i=>ARMS.some(a=>a.id===i));arm=own.includes(saved.arm)?saved.arm:'sling';
   if(up.slug)gold+=80;delete up.slug; // monolīts izņemts: nauda atpakaļ
-  lv=fresh0();for(const i in lv){const o=saved.lv?saved.lv[i]:own.includes(i)?{p:up.dmg,n:up.multi}:0;if(o){for(const k of['p','n'])for(let q=LV[k].max;q<(o[k]|0);q++)gold+=LV[k].cost(q); // līmeņi virs jaunā griesta: nauda atpakaļ
+  lv=fresh0();for(const i in lv){const o=saved.lv?saved.lv[i]:own.includes(i)?{p:up.dmg,n:up.multi}:0;if(o){for(const k of['p','n'])for(let q=LV[k].max;q<(o[k]|0);q++)gold+=k==='p'?14+q*11+q*q*2:LV[k].cost(q); // līmeņi virs jaunā griesta: samaksātā nauda atpakaļ
     lv[i]={p:clamp(o.p|0,0,LV.p.max),n:clamp(o.n|0,0,LV.n.max)}}}delete up.dmg;delete up.multi;openShop()}
 function home(){mode='menu';paused=false;night=saved?saved.night:1;shots=[];queue=[];beamT=0;scene();
   foes=[foe('beaver',W*.46),foe('deer',W*.66),foe('moose',W*.87),foe('gull',W*.72,G-205)];swarm(foes[3]);show()}
@@ -632,7 +641,7 @@ function hud(){
 function openShop(){mode='shop';show();shop();$('shop').scrollTop=0}
 function shop(){
   const till=LAST-night%LAST,no=ARMS.filter(a=>!own.includes(a.id)).map(a=>WITH[a.id]);$('warn').hidden=!(night%LAST===0||till<=5);
-  $('warn').textContent=`${night%LAST===0?'Šodien nāk':`Pēc ${till} ${till===1?'dienas':'dienām'} nāks`} Lielais Bosiks. Viņu katrreiz var ievainot tikai ar vienu, viņa parādīto ieroci, tāpēc vajag visus četrus.${no.length?` Tev vēl jānopērk: ${no.join(', ')}.`:''}`;
+  $('warn').textContent=`${night%LAST===0?'Šodien nāk':`Pēc ${till} ${till===1?'dienas':'dienām'} nāks`} Lielais Bosiks${night%LAST===0?', kurš visu laiku dzīvojis mežā un dzinis zvērus ārā':''}. Viņu katrreiz var ievainot tikai ar vienu, viņa parādīto ieroci, tāpēc vajag visus četrus.${night%LAST===0?' Jo ātrāk uzvarēsi, jo vairāk punktu. Par palīgiem punktu nav.':''}${no.length?` Tev vēl jānopērk: ${no.join(', ')}.`:''}`;
   $('sh').textContent=tries?`Vēlreiz ${night}. diena`:night>1?`${night-1}. diena izturēta`:'Pirms pirmās dienas';
   $('ss').textContent=`Siltums ${Math.ceil(hp)} no ${maxHp()}. Punkti: ${num(score)}${gained?` (+${num(gained)})`:''}${tries?`. Šī diena dos ${Math.round(share()*100)} %`:''}`;
   $('sg').textContent=gold;$('next').textContent=`Sākt ${night}. dienu`;
@@ -712,22 +721,36 @@ const DRAW={
     x.fillStyle='#8c9ca5';el(-15,-9+b,8.5,7.5);x.beginPath();x.moveTo(-18,-14+b);x.lineTo(-32,-6+b);x.lineTo(-30,-2.5+b);x.lineTo(-15,-2+b);x.fill();x.fillStyle='#dfe6e2';el(-20,-3.5+b,7,2.6);
     x.fillStyle='#1b2a2c';el(-31.5,-6+b,2.6,2.2);x.fillStyle='#ffd23e';el(-18,-11+b,2.5,2);x.fillStyle='#1b2a2c';el(-18.6,-11+b,1,1.6);line('#46525a',2,-22,-14+b,-15,-13+b);x.fillStyle='#fff';x.beginPath();x.moveTo(-27,-2.6+b);x.lineTo(-25.5,1.5+b);x.lineTo(-24,-2.6+b);x.fill()},
   king(f){if(f.down){const q=f.down,w=q<.55?Math.sin(q*22)*.09:0,k=clamp((q-.55)/.95,0,1),z=k*k,bo=q>1.5&&q<1.9?Math.sin((q-1.5)/.4*Math.PI)*.07:0,an=Math.PI/2*(z-bo);x.translate(0,75-46*Math.sin(an));x.rotate(w-an);x.translate(0,-75)}
-    const R=f.open>0||f.down>0&&f.down<1.5,b=Math.sin(f.ph*2)*1.6,A=R?-34:Math.sin(f.ph*2)*4;
-    x.fillStyle='#4a2d1e';el(-20,62,19,14);el(24,62,19,14);x.fillStyle='#6a3f26';el(-26,70,18,7);el(20,70,18,7);x.fillStyle='#fff3e2';for(const X of[-40,-34,-28,6,12,18])el(X,72,2,3);
-    line('#5c3621',25,36,-6+b,53,20+A*.8);line('#6a3f26',20,53,20+A*.8,50,34+A*1.7);
-    x.fillStyle='#7b4a2b';el(2,20+b*.5,45,49);x.fillStyle='#96603a';el(-8,2+b,34,22);x.fillStyle='#c08a5c';el(-9,28+b*.5,28,32);x.fillStyle='#d6a87c';el(-13,22+b*.5,18,20);
-    line('#8a5633',26,-34,-6+b,-50,18+A);line('#8a5633',21,-50,18+A,-53,30+A*1.6);x.fillStyle='#fff3e2';for(let i=0;i<4;i++)el(-61+i*5,40+A*1.6*(R?1.18:1)-(R?22:0),2,5);
-    x.fillStyle='#6a3f26';el(-29,-61+b,10,10);el(17,-61+b,10,10);x.fillStyle='#c08a5c';el(-29,-60+b,5.5,5.5);el(17,-60+b,5.5,5.5);
-    x.fillStyle='#8a5633';el(-6,-43+b,30,25);x.fillStyle='#a86f45';el(-10,-52+b,19,9);
-    x.fillStyle='#d6a87c';el(-15,-32+b,18,13);x.fillStyle='#1b2a2c';el(-21,-39+b,7,5);x.fillStyle='#fff';el(-23,-41+b,2,1.3);
-    x.fillStyle='#7a1417';el(-15,-25+b,R?11:9,R?9:4);x.fillStyle='#fff';for(const X of[-22,-10]){x.beginPath();x.moveTo(X-2.5,-29+b);x.lineTo(X,-21+b);x.lineTo(X+2.5,-29+b);x.fill()}
-    eyes(-8,-50+b,10,5);x.fillStyle='#d5382c';el(-20,-50+b,2.4,2.8);el(0,-50+b,2.4,2.8);line('#3a2115',4.5,-27,-59+b,-14,-53+b);line('#3a2115',4.5,11,-59+b,-2,-53+b);
-    for(let i=0;i<9;i++){x.fillStyle=i%2?'#5f9a40':'#8fc45a';el(-30+i*6,-65+b-Math.sin(i/8*Math.PI)*7,6.5,3.6,i%2?.8:-.8)}x.fillStyle='#ffb52e';for(const X of[-22,-6,10])el(X,-68+b-(X===-6?4:0),3,3);
-    line('#ffd9b0',3,18,-4+b,30,12+b);line('#ffd9b0',3,25,-8+b,37,8+b);if(!R&&!f.down)DRAW.shield(f);if(f.down>1.2){x.fillStyle='#8a5633';el(-18,-50,7,8);el(2,-50,7,8);line('#3a2115',3,-23,-49,-18,-46,-13,-49);line('#3a2115',3,-3,-49,2,-46,7,-49)}},
+    // meža vecis: sūnu mētelis, bārda, zaru ragi; kad pūš tauri, sauc zvērus un ir ievainojams
+    const R=f.open>0,D=f.down>0,b=Math.sin(f.ph*2)*1.6,q=R?Math.sin(f.ph*14)*.8:0,M=['#35503a','#4b6b40','#64864a'],S='#e6ac88';
+    x.save();x.scale(.74,1);line('#5b3d26',7,50,71,45,-52);line('#5b3d26',5,45,-50,52,-64,43,-72,36,-62);x.fillStyle='#ffb52e';el(38,-54+b*.6,5,5.5);x.fillStyle='#8f5930';el(38,-50+b*.6,1.6,2);
+    x.fillStyle='#3a2115';el(-20,67,19,8);el(21,67,19,8);x.fillStyle='#8f6a45';el(-17,60,13,9);el(20,60,13,9);line('#e8d3a2',2.2,-28,57,-7,63);line('#e8d3a2',2.2,-28,63,-7,57);line('#e8d3a2',2.2,9,57,31,63);line('#e8d3a2',2.2,9,63,31,57);
+    x.fillStyle=M[0];x.beginPath();x.moveTo(-28,-18+b);x.bezierCurveTo(-54,4,-54,38,-49,56);x.lineTo(50,56);x.bezierCurveTo(55,34,50,2,28,-18+b);x.fill();
+    for(let k=0;k<4;k++){const Y=2+k*17,w=35+k*4.5;for(let i=0;i<8;i++){x.fillStyle=M[(i+k)%3];el(-w+i*w*2/7,Y+(i%2)*3+b*(1-k*.25),7.5,11,(i-3.5)*-.06)}}
+    line('#d9b36c',5,-49,37,-20,42,20,42,51,37);line('#b98f4a',1.6,-49,38,-20,43,20,43,51,38);
+    line(M[1],19,27,-6+b,43,12+b);x.fillStyle='#8f6a45';el(44,14+b,10,8);x.fillStyle=S;el(47,18+b,9.5,7.5);x.restore();
+    x.save();x.scale(.84,1);x.fillStyle='#8a765c';el(-6,-40+b,30,29);
+    x.fillStyle='#a8947a';x.beginPath();x.moveTo(-32,-36+b);x.bezierCurveTo(-42,-2,-32,26,-12,48+b);x.bezierCurveTo(8,28,26,0,20,-36+b);x.fill();
+    for(let i=0;i<6;i++)line(i%2?'#c9b79a':'#8a765c',2.4,-24+i*7,-20+b,-27+i*7.4,6+b,-19+i*3.4,24+b*1.2);
+    x.fillStyle=S;el(-10,-44+b,20,15);x.fillStyle='#d98f74';el(-24,-37+b,4.5,3);el(5,-37+b,4.5,3);
+    eyes(-11,-46+b,8.5,4.6);if(D&&f.down>1.2){x.fillStyle=S;el(-19.5,-46+b,6,6);el(-2.5,-46+b,6,6);line('#3a2115',2.6,-24,-46+b,-19.5,-43+b,-15,-46+b);line('#3a2115',2.6,-7,-46+b,-2.5,-43+b,2,-46+b)}
+    line('#d8c8ab',6,-28,-53+b-q,-15,-50+b);line('#d8c8ab',6,6,-53+b-q,-7,-50+b);
+    x.fillStyle='#d8c8ab';el(-21,-29+b,12,5.5,-.35);el(-1,-29+b,12,5.5,.35);x.fillStyle='#d98f74';el(-12,-37+b,7.5,6.5);
+    if(D){x.fillStyle='#7a1417';el(-11,-24+b,6,f.down<1.5?6:3.5)}
+    for(const[X,Y,a]of[[-22,2,.6],[2,-8,-.5],[-8,22,.9]]){x.fillStyle='#d98a26';el(X,Y+b,5.5,3,a)}x.fillStyle='#8fc45a';el(8,6+b,5,2.8,-.8);
+    for(const d of[-1,1]){const X=-6+d*17;line('#7b5a3a',5.5,X,-62+b,X+d*15,-79+b);line('#7b5a3a',4,X+d*8,-71+b,X+d*22,-70+b);line('#7b5a3a',3.5,X+d*11,-75+b,X+d*8,-86+b);x.fillStyle='#8fc45a';el(X+d*24,-71+b,4.5,2.8,d*.4);el(X+d*17,-82+b,4.5,2.8,-d*.7)}
+    x.fillStyle=M[1];x.beginPath();x.moveTo(-31,-57+b);x.bezierCurveTo(-28,-82+b,14,-84+b,20,-57+b);x.fill();x.fillStyle=M[2];el(-15,-70+b,9,5,-.4);el(5,-72+b,7,4,.4);x.fillStyle='#5b3d26';el(-6,-57+b,31,5.5);
+    x.fillStyle='#fff3e2';x.fillRect(-1,-83+b,4.5,8);x.fillStyle='#d5382c';x.beginPath();x.ellipse(1.2,-82+b,8,6.5,0,Math.PI,0);x.fill();x.fillStyle='#fff';el(-2,-85+b,1.3,1.1);el(3.6,-84.5+b,1.3,1.1);x.restore();x.save();x.translate(6,0);
+    if(R){line(M[1],17,-26,-7+b,-51,-1+b);line(M[2],15,-51,-1+b,-46,-16+b);
+      line('#c9a468',6,-19,-26+b,-32,-23+b);line('#d9b97e',9,-32,-23+b,-45,-26+b);line('#e8d3a2',13,-45,-26+b,-57,-37+b);line('#f1e2bd',17,-58,-38+b,-64,-53+b);line('#7b4a2b',2.5,-36,-19+b,-37,-29+b);line('#7b4a2b',2.5,-55,-28+b,-48,-41+b);
+      x.fillStyle='#7b4a2b';el(-66,-60+b,11.5,6,-.35);x.fillStyle='#2a1810';el(-66,-61+b,8.5,3.8,-.35);x.fillStyle=S;el(-45,-24+b,8.5,7.5);
+      for(let i=0;i<3;i++){const z=(f.ph*.9+i/3)%1;x.strokeStyle=`rgba(255,227,176,${(1-z)*.85})`;x.lineWidth=3.5;x.beginPath();x.arc(-66,-60,16+z*34,-2.75,-1.45);x.stroke()}}
+    else if(D){const k=f.down<1.5;line(M[1],17,-26,-7+b,-49,k?-26:12);x.fillStyle=S;el(-53,k?-33:20,8.5,8)}
+    else{line(M[1],17,-26,-7+b,-40,8+b);x.translate(-5,0);x.scale(.86,1);DRAW.shield(f)}x.restore()},
   shield(f){const T=f.call<.9?Math.sin(f.ph*50)*2:0,q=f.block>0?-4:0;x.save();x.translate(-34+T-q,8+Math.sin(f.ph*2)*2);x.rotate(-.06);
     for(let i=0;i<4;i++){x.fillStyle=['#a8703f','#bb8049','#a06838','#b37844'][i];x.beginPath();x.roundRect(-30+i*15,-50+(i%2)*4,14.5,104-(i%2)*6,4);x.fill();x.fillStyle='#7b4a2b55';x.fillRect(-24+i*15,-40,2,84)}
     x.fillStyle='#6f7c80';for(const Y of[-34,28]){x.beginPath();x.roundRect(-33,Y,66,8,3);x.fill()}x.fillStyle='#c3cdcb';for(const Y of[-30,32])for(let i=0;i<4;i++)el(-22+i*15,Y,2.2,2.2);
-    x.fillStyle='#46525a';el(0,2,11,11);x.fillStyle='#8b979a';el(-2,0,7,7);x.restore();x.fillStyle='#8a5633';el(-1,-4,11,9);el(-6,42,11,9)},
+    x.fillStyle='#46525a';el(0,2,11,11);x.fillStyle='#8b979a';el(-2,0,7,7);x.restore();x.fillStyle='#e6ac88';el(-2,-3,9,7.5);el(-7,41,9,7.5)},
   boar(f){const go=f.ph%4.5<1.1&&f.slow<=0,w=Math.sin(f.ph*(go?22:9))*5;
     for(const X of[-9,13])line('#2e2624',6,X,10,X+w,20);for(const X of[-3,8])line('#40342f',6,X,10,X-w,20);
     line('#40342f',2.5,23,-3,29,-7,31,-1);x.fillStyle='#594841';el(5,-1,21,14.5);x.fillStyle='#40342f';el(6,6,17,7);
@@ -764,12 +787,20 @@ function keeper(a){
   if(arm==='harp'){line('#fff3e2',6,-12,2,6,2);line('#6b3f2a',7,-10,0,18,0);line('#ffe3b0',2,14,-10,back,0,14,10);line('#6b3f2a',3.5,18,0,14,-10);line('#6b3f2a',3.5,18,0,14,10);if(cool<=0||a){x.translate(back+28,0);ammo('harp',6)}x.restore();return}
   line('#fff3e2',6,-12,2,8,0);line('#6b3f2a',4.5,8,0,16,0);line('#6b3f2a',4,16,0,24,-9);line('#6b3f2a',4,16,0,24,9);
   line('#ffe3b0',2,24,-9,back,0,24,9);if(cool<=0||a){x.translate(back,0);ammo(arm,6)}x.restore()}
+/* Bosiks visu laiku ir mežā un dzen zvērus ārā: dienas sākumā redzams tikai viņa stāvs */
+function lurk(e){const al=Math.min(1,(e-.2)/.6,(6-e)/.9);if(al<=0)return;const z=.25+.007*(night%LAST),blow=e>.6&&e<3;
+  x.save();x.translate(W*.66+4,G-86);x.scale(z*.8,z);x.globalAlpha=al;x.fillStyle='#17332f';
+  x.beginPath();x.moveTo(-26,-95);x.bezierCurveTo(-54,-70,-56,-30,-50,0);x.lineTo(50,0);x.bezierCurveTo(56,-30,52,-70,26,-95);x.fill();el(-4,-112,29,28);el(-6,-130,31,9);
+  for(const d of[-1,1]){const X=-6+d*17;line('#17332f',8,X,-134,X+d*17,-156);line('#17332f',6,X+d*8,-144,X+d*25,-144)}line('#17332f',8,48,0,45,-150);
+  if(blow){line('#17332f',17,-28,-82,-52,-84);line('#17332f',11,-20,-102,-46,-100);line('#17332f',17,-48,-101,-68,-132);if(!calm)for(let i=0;i<2;i++){const k=(e*.9+i/2)%1;x.strokeStyle=`rgba(255,243,226,${(1-k)*.8*al})`;x.lineWidth=7;x.beginPath();x.arc(-70,-138,22+k*50,-2.8,-1.3);x.stroke()}}
+  if(e%2.3>.14){x.fillStyle='#ffd27a';el(-14,-114,4.6,5);el(4,-114,4.6,5)}x.restore();x.globalAlpha=1}
 function draw(){
   x.setTransform(1,0,0,1,0,0);x.drawImage(bg,0,0);
   const k=cv.k,j=shake>0&&!calm?Math.sin(t*90)*shake*14:0;x.setTransform(k,0,0,k,j*k,0);
   const on=hp/maxHp();
   if(mode==='over'){x.fillStyle='#1b2a2c';x.fillRect(83,G-33,24,17);x.fillRect(82,G-82,12,20)}
   else for(let i=0;i<5;i++){const q=((calm?0:t*.22)+i/5)%1;x.fillStyle=`rgba(255,255,255,${(1-q)*(.25+.45*on)})`;const R=6+q*17;el(52+Math.sin(q*5+i)*6-q*22,G-122-q*85,R,R*.85)}
+  if(mode==='play'&&night%LAST)lurk(2-bannerT);
   for(const q of traps){const al=Math.min(1,q.l),y=G+5;x.globalAlpha=al;
     if(q.id==='mine'){x.fillStyle='#46525a';x.beginPath();x.ellipse(q.x,y,15,10,0,Math.PI,0);x.fill();x.fillStyle='#1b2a2c';x.fillRect(q.x-17,y-2,34,5);x.fillStyle=Math.sin(q.a*9)>0?'#ff5a3c':'#7a2a20';el(q.x,y-10,4,4)}
     else if(q.id==='goo'){x.fillStyle='#a85f17';el(q.x,y+3,54,8);x.fillStyle='#d98a26';el(q.x-3,y+2,46,5.5);x.fillStyle='#ffc65c';for(let i=0;i<4;i++)el(q.x-32+i*20,y+1+(i%2)*2,6+Math.sin(q.a*3+i)*2,1.8)}
@@ -778,14 +809,14 @@ function draw(){
   for(const f of foes){x.fillStyle='#1b2a2c40';el(f.x,G+7,f.r*(f.air?.7:1.05),4);
     x.save();x.translate(f.x,f.y);if(f.back>0&&f.k==='gull'||mode==='fall'&&f.k!=='king')x.scale(-1,1);DRAW[f.k](f);x.restore();
 
-    if(f.hit>0&&beamT<=0){x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();f.k==='king'?x.ellipse(f.x,f.y,56,82,0,0,TAU):x.arc(f.x,f.y,f.r+5,0,TAU);x.stroke()}
+    if(f.hit>0&&beamT<=0){x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();f.k==='king'?x.ellipse(f.x-2,f.y,47,82,0,0,TAU):x.arc(f.x,f.y,f.r+5,0,TAU);x.stroke()}
     if(f.hp<f.max&&mode==='play'&&f.k!=='king'){const w=Math.max(26,f.r*1.7),Y=f.y-f.r-({boss:18,moose:30,mboss:42,deer:30}[f.k]||15);x.fillStyle='#1b2a2c';x.fillRect(f.x-w/2-1.5,Y-1.5,w+3,7);x.fillStyle='#f2694f';x.fillRect(f.x-w/2,Y,w*clamp(f.hp/f.max,0,1),4)}}
   if(beamT>0){const D=1.9+up.beam*.5,q=D-beamT,al=Math.min(1,beamT*1.4);for(let i=0;i<34;i++){const X=120+((i*67)%Math.max(60,W-110)),show=clamp((q*W*1.3-X)/90,0,1);if(!show)continue;const Y=G-10-((i*53)%250),R=(30+(i*17)%26)*show;x.fillStyle=`rgba(255,255,255,${.34*al*show})`;el(X+Math.sin(t*2+i)*12,Y-q*12,R*1.25,R)}}
   const Z=(mode==='fall'||mode==='win')&&foes.find(f=>f.down>1.9);
   if(Z)for(let i=0;i<3;i++){const q=((Z.down-1.9)*.32+i/3)%1;if((Z.down-1.9)*.32<i/3)continue;x.globalAlpha=Math.sin(q*Math.PI);x.textAlign='center';x.font=`800 ${18+q*20}px Grandstander,"Trebuchet MS",sans-serif`;x.strokeStyle='#1b2a2c';x.lineWidth=4;x.fillStyle='#fff3e2';const X=Z.x-118+Math.sin(q*6)*9+q*16,Y=G-92-q*78;x.strokeText('Z',X,Y);x.fillText('Z',X,Y);x.globalAlpha=1}
   const K=mode==='play'&&foes.find(f=>f.k==='king');
   if(K){const w=W-60,Y=88;x.fillStyle='#1b2a2c';x.beginPath();x.roundRect(27,Y-3,w+6,20,10);x.fill();const op=K.open>0;x.fillStyle=op?'#ffb52e':'#8b979a';x.beginPath();x.roundRect(30,Y,Math.max(10,w*K.hp/K.max),14,7);x.fill();
-    x.textAlign='center';x.fillStyle='#fff3e2';x.font='800 18px Grandstander,"Trebuchet MS",sans-serif';x.fillText(op?`Šauj ar ${WITH[K.want]}!`:K.call<3?`Gatavo ${WITH[K.want]}!`:'Lielais Bosiks sargājas',W/2,Y-9);if(op){x.strokeStyle='#ffd27a';x.lineWidth=4;x.beginPath();x.ellipse(K.x,K.y,62+Math.sin(t*10)*2,86+Math.sin(t*10)*2,0,0,TAU);x.stroke()}}
+    x.textAlign='center';x.fillStyle='#fff3e2';x.font='800 18px Grandstander,"Trebuchet MS",sans-serif';x.fillText(op?`Šauj ar ${WITH[K.want]}!`:K.call<3?`Gatavo ${WITH[K.want]}!`:'Lielais Bosiks sargājas',W/2,Y-9);if(op){x.strokeStyle='#ffd27a';x.lineWidth=4;x.beginPath();x.ellipse(K.x-3,K.y,53+Math.sin(t*10)*2,86+Math.sin(t*10)*2,0,0,TAU);x.stroke()}}
   if(K&&(K.open>0||K.call<3)){const X=K.x-14,Y=K.y-122+Math.sin(t*6)*3;x.fillStyle=K.open>0?'#ffb52e':'#fff3e2';el(X,Y,27,27);x.beginPath();x.moveTo(X-8,Y+23);x.lineTo(X+2,Y+38);x.lineTo(X+10,Y+22);x.fill();x.fillStyle='#16403f';el(X,Y,23,23);if(PIC[K.want].complete)x.drawImage(PIC[K.want],X-18,Y-18,36,36)}
   const wn=K&&(K.open>0||K.call<3)?K.want:'';if(wn!==wantBtn){wantBtn=wn;for(const b of $('arms').children)b.classList.toggle('want',b.dataset.a===wn)}
   const a=mode==='play'?aim():null;
