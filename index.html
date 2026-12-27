@@ -139,13 +139,14 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 </style>
 <style>
 #res{background:var(--plum);padding-bottom:0}#res h2{font-size:32px;margin-bottom:12px}
+#rnote[hidden]{display:none}#rnote{margin:0 0 12px;font-size:14px;line-height:1.35;opacity:.8;text-align:center}
 #rows{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
 #rows li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:#215553;border-radius:16px;padding:11px 14px 8px 10px}
 #rows li:first-child{background:var(--honey);color:var(--deep)}
 #rows b{font-size:22px;font-weight:800;text-align:center}#rows strong{font-size:22px;font-weight:800;line-height:1.1;display:block}
 #rows span strong{overflow-wrap:anywhere}#rows li.me{outline:3px solid var(--foam);outline-offset:-3px}
-#tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--deep);border-radius:16px;padding:4px;margin-bottom:12px}#tabs[hidden]{display:none}
-#tabs button{min-height:44px;border-radius:12px;background:none;font-weight:700;padding:4px 8px 0}#tabs button[aria-pressed=true]{background:var(--sea)}
+#tabs{display:grid;grid-template-columns:1.25fr 1.1fr .7fr;gap:4px;background:var(--deep);border-radius:16px;padding:4px;margin-bottom:12px}#tabs[hidden]{display:none}
+#tabs button{font-size:15px;line-height:1.15;min-height:44px;border-radius:12px;background:none;font-weight:700;padding:4px 8px 0}#tabs button[aria-pressed=true]{background:var(--sea)}
 #rows small{font-size:14px;line-height:1.3;display:block}#rows em{font-style:normal;font-weight:700;font-size:14px;text-align:right}
 #rows .none{display:block;padding:18px;background:#215553;color:var(--foam)}
 #res .acts{margin-top:auto;position:sticky;bottom:0;background:var(--plum);padding:10px 0 20px}
@@ -167,7 +168,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 </section>
 
 <section class="panel" id="res" hidden>
-  <h2>Rezultāti</h2><div id="tabs" hidden><button data-t="all">Visi spēlētāji</button><button data-t="me">Mani rezultāti</button></div><ol id="rows"></ol>
+  <h2>Rezultāti</h2><div id="tabs" hidden><button data-t="all">Līdz Bosikam</button><button data-t="x">Pēc Bosika</button><button data-t="me">Mani</button></div><p id="rnote" hidden></p><ol id="rows"></ol>
   <div class="acts"><button class="big" id="resback">Atpakaļ</button></div>
 </section>
 
@@ -262,35 +263,44 @@ let pid='',tab=BOARD?'all':'me',busySync=false;
 const sig=h=>[h.u,h.s,h.d,h.f,h.w,h.b].join('|');
 async function net(path,opt={}){const c=new AbortController(),k=setTimeout(()=>c.abort(),9000);try{const q=await fetch(BOARD+path,{...opt,signal:c.signal});if(!q.ok)throw Error(q.status);return await q.json()}finally{clearTimeout(k)}}
 /* Nosūta visu, kas vēl nav nosūtīts; bez tīkla pagaida līdz nākamajai reizei */
-async function sync(){if(!BOARD||busySync)return;busySync=true;try{for(const h of [...hist]){const g=sig(h);if(!h.u||h.y===g)continue;
-    try{await net(`/scores/${pid}-${h.id.toString(36)}.json`,{method:'PUT',body:JSON.stringify({u:h.u,s:Math.round(h.s),d:h.d,f:h.f,w:h.w?1:0,b:h.b|0,t:{'.sv':'timestamp'}})});h.y=g;store()}catch(e){if(e.message!=='401')throw e}}}catch(e){}finally{busySync=false}}
+let again=false;const no=new Set();
+async function sync(){if(!BOARD)return;if(busySync){again=true;return}busySync=true;try{for(const h of [...hist]){if(!h.u)continue;
+    for(const[o,end]of h.x?[[h,''],[h.x,'-x']]:[[h,'']]){const q={u:h.u,s:Math.round(o.s),d:o.d,f:o.f|0,w:h.w?1:0,b:h.b|0},g=sig(q),id=h.id+end+g;if(o.y===g||no.has(id))continue;
+      try{await net(`/scores/${pid}-${h.id.toString(36)}${end}.json`,{method:'PUT',body:JSON.stringify({...q,t:{'.sv':'timestamp'}})});o.y=g;store()}catch(e){if(e.message!=='401')throw e;no.add(id)}}}}catch(e){}finally{busySync=false;if(again){again=false;sync()}}}
 let hist=[],rid=0,who='',after=null;
-/* Spēle beidzas 25. dienā. Agrāk varēja spēlēt tālāk: tos punktus atskaita. DONE = zināmie 25. dienas rezultāti, citiem atņem vienas dienas vidējo */
-const DONE={'wuuaaqbkpkva-my4wha46':149114,'zkbfd2tuzthp-my5f2pb6':147427,'dzw9w5yevetd-my5m3gd2':146949};
+/* Divi rezultāti: h = līdz Bosikam (pēc uzvaras vairs nemainās), h.x = viss kopā, ja spēlē tālāk.
+   Vecās versijas rakstīja visu vienā skaitlī; DONE = zināmie 25. dienas rezultāti, citiem atņem vienas dienas vidējo */
+/* Vietas: vispirms tie, kas uzvarējuši Bosiku, un augstāk tas, kurš zaudējis mazāk dienu; pārējie pēc dienas, zaudējumiem un punktiem */
+const place=(a,b)=>b.w-a.w||(a.w?0:b.d-a.d)||a.f-b.f||b.s-a.s;
+const DONE={'wuuaaqbkpkva-my4wha46':149114,'zkbfd2tuzthp-my5f2pb6':147427,'dzw9w5yevetd-my5m3gd2':146949,'mn56es2v2ekd-my5nfm2e':148881};
 function cut(id,h){if(h.d>LAST+1){let v=DONE[id];if(!v){v=h.s;for(let n=LAST+1;n<h.d;n++)v-=442*n+1566}h.s=Math.round(clamp(v,0,h.s));h.d=LAST+1;if(h.b)h.f=h.b-LAST}return h}
+const far=(a,b)=>b.d-a.d||a.f-b.f||b.s-a.s,split=h=>{if(h.d>LAST+1&&!h.x)h.x={s:h.s,d:h.d,f:h.f,t:h.t};return cut(pid+'-'+h.id.toString(36),h)};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),clean=v=>String(v||'').replace(/\s+/g,' ').trim().slice(0,16),inDays=n=>n+(n%10===1&&n%100!==11?' dienā':' dienās');
 function askName(next){if(BOARD)$('wnote').textContent='To rezultātu tabulā redzēs visi spēlētāji.';after=next;$('nick').value=who;$('nerr').textContent='';$('who').hidden=false;$('nick').focus()}
 function note(){if(!score&&!falls)return;let h=hist.find(h=>h.id===rid);if(!h)hist.push(h={id:rid});
-  Object.assign(h,{u:who,b:h.b||(night>LAST?LAST+falls:0),s:score,d:night,f:falls,w:night>LAST?1:h.w|0,t:Date.now()});hist.sort((a,b)=>b.s-a.s);if(hist.length>50)hist=hist.filter((h,i)=>i<50||h.id===rid)}
+  h.u=who;if(h.w){if(night>LAST+1)h.x={...h.x,s:score,d:night,f:falls,t:Date.now()}}
+  else Object.assign(h,{b:night>LAST?LAST+falls:0,s:score,d:night,f:falls,w:night>LAST?1:0,t:Date.now()});hist.sort((a,b)=>b.s-a.s);if(hist.length>50)hist=hist.filter((h,i)=>i<50||h.id===rid)}
 const entry=(h,i,note,me)=>`<li${me?' class="me"':''}><b>${i+1}</b><span><strong>${esc(h.u||'Bez vārda')}</strong><small>${h.w?`Bosiks uzvarēts ${inDays(h.b)}`:`Izturētas dienas: ${h.d-1} no ${LAST}`}</small><small>Zaudētas: ${h.f|0}</small></span><em><strong>${num(h.s)}</strong>${note}</em></li>`;
+const more=(h,i,note,me)=>`<li${me?' class="me"':''}><b>${i+1}</b><span><strong>${esc(h.u||'Bez vārda')}</strong><small>Izturētas dienas: ${h.d-1}</small><small>Zaudētas: ${h.f|0}</small></span><em><strong>${num(h.s)}</strong>${note}</em></li>`;
+const HELP={all:'Rezultāts uzvaras brīdī. Augšā Bosika uzvarētāji: jo mazāk zaudētu dienu, jo augstāk.',x:'Kas pēc Bosika spēlē tālāk: jo vairāk izturētu dienu, jo augstāk.',me:''};
 const day=v=>new Date(+v).toLocaleDateString('lv-LV'),info=v=>`<li class="none">${v}</li>`;
 let ask=0;
 async function results(){
-  $('tabs').hidden=!BOARD;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t===tab);const n=++ask;
-  if(tab==='me'){$('rows').innerHTML=hist.length?hist.map((h,i)=>entry(h,i,saved&&saved.rid===h.id?'Turpinās':day(h.t))).join(''):info('Vēl nav neviena rezultāta. Tie parādīsies pēc pirmās izturētās dienas.');return}
+  $('tabs').hidden=!BOARD;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t===tab);$('rnote').textContent=HELP[tab];$('rnote').hidden=!HELP[tab];const n=++ask;
+  if(tab==='me'){$('rows').innerHTML=hist.length?[...hist].sort(place).map((h,i)=>entry(h,i,saved&&saved.rid===h.id?'Turpinās':day(h.t)).replace('</small></span>',h.x?`</small><small>Pēc Bosika: ${h.x.d-1} ${(h.x.d-1)%10===1&&(h.x.d-1)%100!==11?'diena':'dienas'}, ${num(h.x.s)} p.</small></span>`:'$&')).join(''):info('Vēl nav neviena rezultāta. Tie parādīsies pēc pirmās izturētās dienas.');return}
   $('rows').innerHTML=info('Ielādē visu spēlētāju rezultātus…');await sync();
   try{const d=await net('/scores.json?orderBy=%22s%22&limitToLast=300')||{},seenP=new Set();if(n!==ask)return;
-    const all=Object.entries(d).filter(([,h])=>h&&h.u).map(([id,h])=>cut(id,{p:id.split('-')[0],u:clean(h.u),s:+h.s||0,d:+h.d||1,f:+h.f||0,w:h.w?1:0,b:+h.b||0,t:+h.t||0})).sort((a,b)=>b.s-a.s||a.f-b.f)
+    const X=tab==='x',raw=Object.entries(d).filter(([,h])=>h&&h.u).map(([id,h])=>({id,x:id.endsWith('-x')||+h.d>LAST+1,p:id.split('-')[0],u:clean(h.u),s:+h.s||0,d:+h.d||1,f:+h.f||0,w:h.w?1:0,b:+h.b||0,t:+h.t||0}));
+    const all=(X?raw.filter(h=>h.x).sort(far):raw.filter(h=>!h.id.endsWith('-x')).map(h=>cut(h.id,h)).sort(place))
       .filter(h=>{const k=h.p+'|'+h.u.toLowerCase();return !seenP.has(k)&&seenP.add(k)}).slice(0,100); // katram spēlētājam labākā spēle
-    $('rows').innerHTML=all.length?all.map((h,i)=>entry(h,i,h.p===pid?'Tu':day(h.t),h.p===pid)).join(''):info('Tabula vēl tukša. Pabeidz pirmo dienu un esi pirmais!')}
+    $('rows').innerHTML=all.length?all.map((h,i)=>(X?more:entry)(h,i,h.p===pid?'Tu':day(h.t),h.p===pid)).join(''):info(X?'Te vēl neviena nav. Uzvari Bosiku un izturi 26. dienu!':'Tabula vēl tukša. Pabeidz pirmo dienu un esi pirmais!')}
   catch(e){if(n===ask)$('rows').innerHTML=info('Neizdevās ielādēt kopvērtējumu. Pārbaudi internetu un atver tabulu vēlreiz. Tavi rezultāti ir saglabāti.')}}
 
 function store(){try{localStorage.setItem(KEY,JSON.stringify({run:saved,best,top,mute,nomus,who,pid,hist}))}catch(e){}}
 function load(d){if(!d)return;best=d.best|0;top=d.top|0;mute=!!d.mute;nomus=!!d.nomus;who=clean(d.who);pid=/^[a-z0-9]{8,16}$/.test(d.pid)?d.pid:'';if(d.run&&d.run.up)saved={...d.run,up:{...zero(),...d.run.up}}
-  if(Array.isArray(d.hist))hist=d.hist.filter(h=>h&&+h.id).map(h=>({id:+h.id,s:+h.s||0,d:+h.d||1,f:+h.f||0,w:h.w?1:0,u:clean(h.u),b:+h.b||(h.w?LAST+(+h.f||0):0),t:+h.t||+h.id,y:h.y}));
-  if(hist.some(h=>h.d>LAST+1)){for(const h of hist)cut(pid+'-'+h.id.toString(36),h);hist.sort((a,b)=>b.s-a.s);top=hist[0].s}
+  if(Array.isArray(d.hist))hist=d.hist.filter(h=>h&&+h.id).map(h=>({id:+h.id,s:+h.s||0,d:+h.d||1,f:+h.f||0,w:h.w?1:0,u:clean(h.u),b:+h.b||(h.w?LAST+(+h.f||0):0),t:+h.t||+h.id,y:h.y,...(h.x&&+h.x.d?{x:{s:+h.x.s||0,d:+h.x.d,f:+h.x.f||0,t:+h.x.t||0,y:h.x.y}}:{})}));
   if(saved&&!saved.rid){saved.rid=Date.now();if(saved.score)hist.push({id:saved.rid,s:+saved.score,d:saved.night|0,f:saved.falls|0,w:saved.night>LAST?1:0,t:saved.rid})}
-  if(saved&&saved.night>LAST)saved=null;best=Math.min(best,LAST)}
+  hist.forEach(split);hist.sort((a,b)=>b.s-a.s)}
 try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 if(!pid){pid=Array.from({length:12},()=>'abcdefghijkmnpqrstuvwxyz23456789'[Math.random()*32|0]).join('');store()}
 function keep(){saved={night,gold,hp,up:{...up},charge,own:[...own],arm,lv:JSON.parse(JSON.stringify(lv)),score,tries,falls,v:2,stock:{...stock}};saved.rid=rid;note();top=Math.max(top,score);best=Math.max(best,night);store();if(score||falls)sync()}
@@ -597,7 +607,7 @@ function step(dt){
   if(!queue.length&&!foes.length)won()}
 function won(){
   const bonus=Math.round((8+night)*BONUS),share0=share(),p=Math.round((dayPts+night*50+hp)*share0);gold+=bonus;score+=p;gained=p;tries=0;night++;keep();
-  if(night===LAST+1){mode='win';msg('Pirtiņa nosargāta!',`Lielo Bosiku uzvarēji ${mmss(bossT)} laikā un par to saņēmi ${num(prize()*share0)} punktu. Neviens vairs nedzen zvērus no meža. Spēle galā!`,'Rezultāti',()=>{home();$('openres').click()},'Uz sākumu',home);saved=null;store();
+  if(night===LAST+1){mode='win';msg('Pirtiņa nosargāta!',`Lielo Bosiku uzvarēji ${mmss(bossT)} laikā un par to saņēmi ${num(prize()*share0)} punktu. Rezultāts līdz Bosikam ir nofiksēts. Ja spēlē tālāk, punkti krājas atsevišķā tabulā.`,'Spēlēt tālāk',openShop,'Uz sākumu',home);
     $('ms').innerHTML=[['Punkti kopā',num(score)],['Par pēdējo dienu','+'+num(p)],['Atlikušais siltums',Math.ceil(hp)],['Bosiks uzvarēts',inDays(LAST+falls)],['Rekords',num(top)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');$('ms').hidden=false;$('msg').classList.add('won')}
   else openShop();beep(400,1000,.4,'sine')}
 /* Zaudējot diena jāsāk no jauna; ieroči, punkti un visa nopelnītā nauda paliek */
@@ -636,7 +646,7 @@ function hud(){
   dayGo();
   const k=[Math.ceil(hp),maxHp(),night,gold,Math.floor(charge),dayPts,score].join();if(k===last)return;last=k;
   $('hp').style.width=`calc(${hp/maxHp()*100}% - 6px)`;$('hpt').textContent=`Siltums ${Math.ceil(hp)}`;
-  $('nt').innerHTML=`${night} / ${LAST}<span> diena</span>`;$('gold').textContent=gold;
+  $('nt').innerHTML=night>LAST?`${night}.<span> diena</span>`:`${night} / ${LAST}<span> diena</span>`;$('gold').textContent=gold;
   $('beam').style.setProperty('--p',charge+'%');$('beam').classList.toggle('ready',charge>=100);$('beam').classList.toggle('used',charge<100&&beamT<=0)}
 function openShop(){mode='shop';show();shop();$('shop').scrollTop=0}
 function shop(){
